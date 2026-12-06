@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import fetch from 'node-fetch';
 
 export const validUrl = (url: string) => {
   try {
@@ -34,7 +33,8 @@ export default function image2uri(file: string, options: { ext?: string } = {}):
   const ext = (options.ext || fileExt(file)).toLowerCase() as ExtType;
   const contentType = extTypeMap[ext]
   if (validUrl(file)) {
-    return fetch(file).then((response) => response.buffer()).then((buffer) => {
+    return fetch(file).then((response) => response.arrayBuffer()).then((arrayBuffer) => {
+      const buffer = Buffer.from(arrayBuffer);
       return contentType ? `data:${contentType};base64,${buffer.toString('base64')}` : buffer.toString('base64');
     });
   }
